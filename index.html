@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0077b6"/>
+<title>RestoApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --o1:#0077b6;--o2:#0096c7;--o3:#00b4d8;--o4:#48cae4;
+  --dark:#03045e;--mid:#023e8a;
+  --acc:#f77f00;--accL:#ffd166;
+  --gr:#166534;--grL:#16a34a;
+  --red:#991b1b;--redL:#dc2626;
+  --foam:#e0f7fa;--sand:#f0f9ff;
+  --txt:#0c4a6e;--muted:#475569;--faint:#64748b;
+  --bdr:rgba(0,150,210,.18);--sh:0 4px 20px rgba(0,119,182,.12);
+}
+html,body{height:100%;overflow:hidden;background:#0077b6}
+body{display:flex;justify-content:center;font-family:'Nunito',sans-serif}
+#app{width:100%;max-width:430px;height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--sand)}
+
+/* OCEAN */
+.ocean{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ocean .sky{position:absolute;top:0;left:0;right:0;height:52%;background:linear-gradient(180deg,#caf0f8 0%,#90e0ef 70%,#48cae4 100%)}
+.ocean .sea{position:absolute;bottom:0;left:0;right:0;height:55%;background:linear-gradient(180deg,#0096c7 0%,#0077b6 60%,#03045e 100%)}
+.wave{position:absolute;left:-50%;width:200%}.wave svg{width:100%;display:block}
+.w1{bottom:46%;animation:wv 8s linear infinite}
+.w2{bottom:44%;animation:wv 6s linear infinite reverse;opacity:.65}
+.w3{bottom:42%;animation:wv 10s linear infinite;opacity:.45}
+@keyframes wv{0%{transform:translateX(0)}100%{transform:translateX(50%)}}
+.fish{position:absolute;font-size:15px;opacity:.4;animation:swim linear infinite}
+@keyframes swim{0%{left:-40px}100%{left:calc(100% + 40px)}}
+
+/* SCREENS */
+.scr{display:none;position:absolute;inset:0;z-index:1;flex-direction:column;overflow:hidden}
+.scr.on{display:flex}
+.sb{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:80px}
+.sb::-webkit-scrollbar{width:3px}
+.sb::-webkit-scrollbar-thumb{background:var(--o3);border-radius:2px}
+
+/* GLASS */
+.gl{background:rgba(255,255,255,.93);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);border-radius:18px;padding:15px;box-shadow:var(--sh)}
+.gl2{background:rgba(224,247,250,.75);border:1px solid rgba(0,180,216,.18);border-radius:13px;padding:11px;margin-bottom:8px}
+
+/* TOPBAR */
+.tbar{background:rgba(2,62,138,.9);backdrop-filter:blur(18px);padding:13px 15px;display:flex;align-items:center;gap:10px;flex-shrink:0;box-shadow:0 3px 16px rgba(0,0,0,.15)}
+.tbar h2{flex:1;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#fff}
+.back{background:rgba(255,255,255,.15);border:none;color:#fff;font-size:20px;cursor:pointer;padding:5px 9px;border-radius:9px}
+
+/* BTN */
+.btn{border:none;border-radius:12px;padding:12px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;width:100%;transition:all .18s;margin-bottom:8px;display:block}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}.btn:last-child{margin-bottom:0}
+.btn-ocean{background:linear-gradient(135deg,var(--o1),var(--o3));color:#fff;box-shadow:0 4px 14px rgba(0,119,182,.3)}
+.btn-acc{background:linear-gradient(135deg,var(--acc),var(--accL));color:#fff}
+.btn-gr{background:linear-gradient(135deg,var(--gr),var(--grL));color:#fff}
+.btn-ghost{background:rgba(0,119,182,.07);color:var(--o1);border:1.5px solid rgba(0,119,182,.22)}
+.btn-wa{background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:12px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;width:100%;margin-bottom:8px}
+.bsm{border:none;border-radius:8px;padding:6px 11px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer}
+
+/* INPUTS */
+input,select{background:rgba(255,255,255,.9);border:1.5px solid rgba(0,119,182,.18);border-radius:11px;padding:10px 13px;color:var(--txt);font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;width:100%;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:var(--o2);box-shadow:0 0 0 3px rgba(0,150,199,.1)}
+input[type=time]{color:var(--txt)}input[type=color]{padding:4px;height:42px;cursor:pointer}
+input::placeholder{color:#94a3b8;font-weight:500}select option{background:#fff;color:var(--txt)}
+.fld{margin-bottom:10px}.fld label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.frow{display:flex;gap:9px;margin-bottom:10px}.frow .fld{flex:1;margin-bottom:0}
+
+/* TOGGLE */
+.tgl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--txt)}
+.tgl-track{width:42px;height:22px;border-radius:22px;position:relative;flex-shrink:0;transition:.3s}
+.tgl-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+
+/* PROGRESS */
+.pbar{height:8px;background:rgba(0,119,182,.1);border-radius:4px;overflow:hidden}
+.pfill{height:100%;border-radius:4px;transition:width .6s}
+
+/* TAGS */
+.tag{border-radius:20px;padding:3px 9px;font-size:10px;font-weight:800;display:inline-block}
+
+/* HSCROLL */
+.hs{display:flex;gap:11px;overflow-x:auto;padding-bottom:8px}
+.hs::-webkit-scrollbar{height:3px}
+.hs::-webkit-scrollbar-thumb{background:var(--o3);border-radius:2px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;padding:9px 14px;flex-shrink:0;overflow-x:auto;background:rgba(2,62,138,.05)}
+.tabs::-webkit-scrollbar{display:none}
+.tbtn{flex-shrink:0;background:rgba(255,255,255,.65);color:var(--o1);border:1.5px solid rgba(0,119,182,.16);border-radius:20px;padding:5px 14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;transition:.2s}
+.tbtn.act{background:var(--o1);color:#fff;border-color:var(--o1);box-shadow:0 3px 10px rgba(0,119,182,.28)}
+
+/* BOTTOM NAV */
+.bnav{position:absolute;bottom:0;left:0;right:0;background:rgba(2,62,138,.94);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.1);display:flex;padding:5px 8px}
+.bnav button{flex:1;background:none;border:none;color:rgba(255,255,255,.5);font-size:10px;cursor:pointer;padding:6px 2px;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:700;transition:.2s}
+.bnav button.act{background:rgba(255,255,255,.12);color:#fff}
+.bnav button i{display:block;font-size:19px;margin-bottom:1px;font-style:normal}
+
+/* CART BAR */
+.cbar{position:absolute;bottom:0;left:0;right:0;background:rgba(2,62,138,.96);backdrop-filter:blur(18px);padding:12px 14px}
+
+/* MODALS */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.52);z-index:50;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.mdl{background:rgba(255,255,255,.98);border-radius:22px 22px 0 0;padding:22px;width:100%;max-height:90%;overflow-y:auto;box-shadow:0 -8px 40px rgba(0,0,0,.15)}
+
+/* MISC */
+.stl{font-family:'Playfair Display',serif;font-size:15px;color:var(--txt);font-weight:700;margin-bottom:10px}
+.adm-stl{font-size:13px;color:var(--o1);font-weight:800;margin-bottom:10px;padding-bottom:7px;border-bottom:2px solid rgba(0,119,182,.1)}
+.dvd{border:none;border-top:1.5px dashed rgba(0,119,182,.13);margin:11px 0}
+.mrow{display:flex;align-items:center;gap:9px;background:rgba(248,250,252,.9);border:1px solid var(--bdr);border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.avdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ANIMATIONS */
+@keyframes su{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.4}}
+.su{animation:su .25s ease}.float{animation:fl 3s ease-in-out infinite}.pulse{animation:pls 2s infinite}
+
+/* TOAST */
+#toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:13px;font-size:13px;font-weight:800;z-index:999;white-space:nowrap;display:none;max-width:92%;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+
+/* RESTO CARD (boot screen) */
+.resto-card{background:rgba(255,255,255,.95);border:2px solid rgba(0,119,182,.15);border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s;box-shadow:0 4px 16px rgba(0,119,182,.1)}
+.resto-card:hover,.resto-card:active{border-color:var(--o1);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,119,182,.2)}
+.resto-card .ico{font-size:40px;flex-shrink:0}
+.resto-card .info{flex:1}
+.resto-card .info h3{font-family:'Playfair Display',serif;font-weight:700;font-size:16px;color:var(--txt);margin:0 0 3px}
+.resto-card .info p{font-size:11px;color:var(--faint);font-weight:600;margin:0}
+.resto-card .arr{font-size:22px;color:var(--o1);flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="ocean">
+  <div class="sky"></div><div class="sea"></div>
+  <div class="wave w1"><svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path d="M0,35C240,70 480,0 720,35C960,70 1200,0 1440,35L1440,70L0,70Z" fill="rgba(255,255,255,.6)"/></svg></div>
+  <div class="wave w2"><svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path d="M0,50C200,15 450,60 720,50C990,40 1240,65 1440,50L1440,70L0,70Z" fill="rgba(0,180,216,.5)"/></svg></div>
+  <div class="wave w3"><svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path d="M0,25C180,55 380,15 620,30C860,45 1100,10 1440,28L1440,70L0,70Z" fill="rgba(0,119,182,.4)"/></svg></div>
+  <div class="fish" style="bottom:44%;animation-duration:14s;animation-delay:-3s">🐠</div>
+  <div class="fish" style="bottom:37%;font-size:12px;animation-duration:20s;animation-delay:-9s">🐟</div>
+</div>
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════
+  ÉCRAN BOOT — SÉLECTION DU RESTAURANT
+══════════════════════════════════════ -->
+<div id="s-boot" class="scr on" style="align-items:center;justify-content:center;padding:24px;overflow-y:auto">
+  <div class="float" style="font-size:68px;text-align:center;filter:drop-shadow(0 4px 12px rgba(0,0,0,.2));margin-bottom:10px">🍽️</div>
+  <h1 style="font-family:'Playfair Display',serif;color:#fff;font-size:26px;text-align:center;margin-bottom:4px;text-shadow:0 2px 10px rgba(0,0,0,.2)">RestoApp Pro</h1>
+  <p style="color:rgba(255,255,255,.75);text-align:center;font-size:13px;margin-bottom:22px;font-weight:600">Choisissez votre restaurant</p>
+
+  <!-- LISTE DES RESTAURANTS DISPONIBLES -->
+  <div style="width:100%;max-width:380px">
+    <div id="resto-list">
+      <!-- Rempli par JS -->
+    </div>
+
+    <!-- SÉPARATEUR -->
+    <div style="display:flex;align-items:center;gap:10px;margin:16px 0">
+      <div style="flex:1;height:1px;background:rgba(255,255,255,.25)"></div>
+      <span style="color:rgba(255,255,255,.5);font-size:11px;font-weight:700">ou entrez une clé manuellement</span>
+      <div style="flex:1;height:1px;background:rgba(255,255,255,.25)"></div>
+    </div>
+
+    <!-- SAISIE MANUELLE -->
+    <div class="gl" style="padding:18px">
+      <div class="fld" style="margin-bottom:10px">
+        <label style="color:var(--muted)">Clé de licence</label>
+        <input id="boot-key"
+          placeholder="RESTO-XXXX-XXXX-XXXX"
+          style="font-family:'Courier New',monospace;letter-spacing:2px;text-align:center;font-size:13px;font-weight:700"
+          oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9\-]/g,'')"
+          onkeydown="if(event.key==='Enter')activateByKey()"/>
+      </div>
+      <button class="btn btn-ocean" style="margin-bottom:0" onclick="activateByKey()">
+        🔑 Valider la clé
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  PROFIL CLIENT (1ère connexion)
+══════════════════════════════════════ -->
+<div id="s-clientlogin" class="scr" style="align-items:center;justify-content:center;padding:24px">
+  <div id="cl-logo" style="font-size:56px;text-align:center">🍽️</div>
+  <h2 id="cl-rname" style="font-family:'Playfair Display',serif;color:#fff;font-size:22px;text-align:center;margin:8px 0 3px;text-shadow:0 2px 8px rgba(0,0,0,.2)">Restaurant</h2>
+  <p id="cl-rtag" style="color:rgba(255,255,255,.7);text-align:center;font-size:12px;margin-bottom:20px;font-weight:600"></p>
+  <div class="gl" style="width:100%;max-width:340px;padding:22px">
+    <p style="font-weight:800;color:var(--txt);font-size:14px;margin-bottom:5px">👤 Votre profil client</p>
+    <p style="color:var(--faint);font-size:12px;font-weight:600;margin-bottom:14px">Ces informations servent à identifier vos commandes</p>
+    <div class="fld"><label>Votre prénom *</label><input id="cl-name" placeholder="Ex : Koffi, Awa, Moussa…"/></div>
+    <div class="fld"><label>Votre numéro WhatsApp *</label><input id="cl-wa" placeholder="+225 07 00 00 00" type="tel"/></div>
+    <button class="btn btn-ocean" onclick="clientRegister()">Commencer à commander →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  APPLICATION CLIENT
+══════════════════════════════════════ -->
+<div id="s-client" class="scr">
+  <!-- HEADER -->
+  <div style="background:rgba(2,62,138,.9);backdrop-filter:blur(18px);padding:14px 15px 0;flex-shrink:0;box-shadow:0 2px 18px rgba(0,0,0,.14)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px" onclick="logoTap()">
+        <span id="h-logo" style="font-size:36px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))">🍽️</span>
+        <div>
+          <p id="h-name" style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:#fff;margin:0;line-height:1.1">Restaurant</p>
+          <p id="h-tag" style="color:rgba(255,255,255,.65);font-size:11px;margin:0;font-weight:600"></p>
+        </div>
+      </div>
+      <button onclick="go('stafflogin')" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:5px 9px;font-size:16px;cursor:pointer;color:#fff">👔</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:9px 0 4px;background:rgba(255,255,255,.1);border-radius:11px;padding:8px 12px">
+      <div style="color:#fff;font-size:13px;font-weight:700"><span style="opacity:.65;font-weight:600">Bonjour, </span><span id="h-cname">…</span></div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <span id="h-pts" style="color:#fde68a;font-size:12px;font-weight:800">✨ 0 pts</span>
+        <span id="h-badge"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;padding:8px 0">
+      <button id="ht0" onclick="clientTab('home')" style="background:rgba(255,255,255,.9);color:var(--o1);border:none;border-radius:20px;padding:5px 14px;font-weight:800;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif">🏠 Accueil</button>
+      <button id="ht1" onclick="clientTab('menu')" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.85);border:none;border-radius:20px;padding:5px 14px;font-weight:800;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif">🍽️ Menu</button>
+      <button onclick="go('loyalty')" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.85);border:none;border-radius:20px;padding:5px 14px;font-weight:800;font-size:12px;cursor:pointer;margin-left:auto;font-family:'Nunito',sans-serif">🏆</button>
+    </div>
+  </div>
+  <!-- BODY -->
+  <div class="sb">
+    <div id="promo-banner" style="margin:10px 13px 4px"></div>
+    <div id="tab-home" style="padding:4px 13px">
+      <p class="stl">☀️ Menu du jour</p>
+      <div class="hs" id="daily-cards"></div>
+      <p class="stl" style="margin-top:14px">🍴 Tous nos plats</p>
+      <div id="all-dishes"></div>
+      <div class="gl" style="text-align:center;padding:16px;margin-top:4px">
+        <p style="color:var(--faint);font-size:13px;font-weight:600;margin-bottom:10px">📞 Besoin d'aide ?</p>
+        <button class="btn-wa" onclick="openWA()"><span>💬</span><span>Contacter sur WhatsApp</span></button>
+        <p id="wa-num" style="color:var(--faint);font-size:11px;margin-top:4px;font-weight:600"></p>
+      </div>
+    </div>
+    <div id="tab-menu" style="display:none;padding:10px 13px">
+      <p style="color:var(--faint);font-size:12px;font-weight:700;margin-bottom:10px">Appuyez sur un plat pour commander</p>
+      <div id="full-menu"></div>
+    </div>
+  </div>
+  <button onclick="openWA()" style="position:absolute;bottom:80px;right:14px;width:48px;height:48px;background:linear-gradient(135deg,#15803d,#22c55e);border:none;border-radius:50%;font-size:22px;cursor:pointer;box-shadow:0 4px 18px rgba(34,197,94,.4);z-index:9">💬</button>
+  <div class="bnav" id="bnav">
+    <button class="act" onclick="clientTab('home')"><i>🏠</i>Accueil</button>
+    <button onclick="clientTab('menu')"><i>🍽️</i>Menu</button>
+    <button onclick="go('loyalty')"><i>🏆</i>Fidélité</button>
+    <button onclick="go('stafflogin')"><i>👔</i>Staff</button>
+  </div>
+  <div class="cbar" id="cbar" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+      <div><span id="cart-count" style="color:rgba(255,255,255,.7);font-size:12px;font-weight:700"></span><span id="cart-disc" style="color:#6ee7b7;font-size:11px;margin-left:8px;font-weight:800"></span></div>
+      <span id="cart-total" style="color:#fde68a;font-weight:800;font-size:18px"></span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="clearCart()" style="flex:1;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif;font-weight:700">🗑 Vider</button>
+      <button onclick="openInvoice()" class="btn btn-acc" style="flex:3;margin-bottom:0;padding:9px 16px">🧾 Voir la facture</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  FIDÉLITÉ
+══════════════════════════════════════ -->
+<div id="s-loyalty" class="scr" style="background:#f0f9ff">
+  <div class="tbar"><button class="back" onclick="go('client')">←</button><h2>🏆 Fidélité & Récompenses</h2></div>
+  <div class="sb" style="padding:14px">
+    <div class="gl" style="text-align:center;margin-bottom:12px;background:linear-gradient(135deg,#eff6ff,#f0f9ff)">
+      <p style="color:var(--faint);font-size:13px;font-weight:700">Vos points fidélité</p>
+      <p id="loy-pts" style="font-family:'Playfair Display',serif;font-size:52px;font-weight:700;color:var(--o1);margin:4px 0">0</p>
+      <div id="reward-notif" style="display:none;background:rgba(22,163,74,.08);border:1px solid #16a34a;border-radius:10px;padding:9px;margin-top:8px"><span style="color:#166534;font-weight:800;font-size:13px">🎁 Repas gratuit disponible !</span></div>
+    </div>
+    <div class="gl" id="loy-badge-card" style="margin-bottom:12px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px" id="loy-all-badges"></div>
+    <div class="gl" style="margin-bottom:12px">
+      <p class="stl" style="font-size:14px;margin-bottom:6px">🏆 Bonus mensuel</p>
+      <p style="color:var(--faint);font-size:12px;font-weight:600;margin-bottom:8px">20 tickets ce mois = repas offert !</p>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px"><span>Tickets ce mois</span><span id="loy-mon" style="color:var(--o1)">0/20</span></div>
+      <div class="pbar"><div id="loy-mbar" class="pfill" style="background:linear-gradient(90deg,var(--o2),var(--o4));width:0%"></div></div>
+    </div>
+    <button class="btn-wa" onclick="openWA()"><span>💬</span><span>Contacter le restaurant</span></button>
+    <p style="color:var(--faint);font-size:12px;font-weight:700;margin:12px 0 9px">📜 Historique</p>
+    <div id="loy-history"><p style="color:var(--faint);font-size:13px;font-weight:600">Aucun historique.</p></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  STAFF / ADMIN LOGIN
+══════════════════════════════════════ -->
+<div id="s-stafflogin" class="scr" style="background:linear-gradient(180deg,#e0f7fa,#f0f9ff)">
+  <div class="tbar"><button class="back" onclick="go('client')">←</button><h2>🔐 Accès Équipe</h2></div>
+  <div class="sb" style="padding:20px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:54px" class="float">👨‍🍳</div>
+      <p id="staff-rname" style="color:var(--faint);font-size:13px;margin-top:7px;font-weight:700">Équipe du restaurant</p>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:8px;font-weight:800">Votre rôle :</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div id="r-Admin" onclick="selRole('Admin')" class="gl" style="text-align:center;cursor:pointer;padding:14px;border:2px solid var(--o1)"><span style="font-size:26px">⚙️</span><br/><small style="font-weight:800;color:var(--o1)">Admin Resto</small></div>
+      <div id="r-Manager" onclick="selRole('Manager')" class="gl" style="text-align:center;cursor:pointer;padding:14px"><span style="font-size:26px">👔</span><br/><small style="color:var(--faint);font-weight:700">Manager</small></div>
+      <div id="r-Cuisinier" onclick="selRole('Cuisinier')" class="gl" style="text-align:center;cursor:pointer;padding:14px"><span style="font-size:26px">👨‍🍳</span><br/><small style="color:var(--faint);font-weight:700">Cuisinier</small></div>
+      <div id="r-Promoteur" onclick="selRole('Promoteur')" class="gl" style="text-align:center;cursor:pointer;padding:14px"><span style="font-size:26px">📢</span><br/><small style="color:var(--faint);font-weight:700">Promoteur</small></div>
+    </div>
+    <div class="fld"><label>Code PIN</label><input type="password" id="staff-pin" maxlength="6" placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:10px" onkeydown="if(event.key==='Enter')doStaffLogin()"/></div>
+    <button class="btn btn-ocean" onclick="doStaffLogin()">Se connecter</button>
+    <p id="pin-hint" style="color:var(--faint);font-size:11px;text-align:center;margin-top:6px;font-weight:600"></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  STAFF DASHBOARD
+══════════════════════════════════════ -->
+<div id="s-staff" class="scr" style="background:#f0f9ff">
+  <div class="tbar"><button class="back" onclick="go('client')">←</button><h2 id="staff-title">Dashboard</h2><button onclick="renderStaff();toast('🔄 Actualisé')" style="background:rgba(255,255,255,.18);border:none;color:#fff;cursor:pointer;font-size:15px;padding:5px 8px;border-radius:8px">🔄</button></div>
+  <div class="tabs"><button class="tbtn act" id="st0" onclick="sTab(0)">📋 Commandes</button><button class="tbtn" id="st1" onclick="sTab(1)">📊 Stats</button><button class="tbtn" id="st2" onclick="sTab(2)">📢 Promos</button></div>
+  <div class="sb" style="padding:13px">
+    <div id="staff-alert" style="display:none;background:rgba(153,27,27,.07);border:1.5px solid rgba(153,27,27,.25);border-radius:12px;padding:12px;margin-bottom:12px;align-items:center;gap:10px"><span class="pulse" style="font-size:20px">🔔</span><div id="staff-alert-txt"></div></div>
+    <div id="staff-t0"><p class="stl">⏳ En attente</p><div id="pending-list"></div><p class="stl" style="margin-top:13px">✅ Commandes prêtes</p><div id="ready-list"></div></div>
+    <div id="staff-t1" style="display:none"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="staff-stats"></div></div>
+    <div id="staff-t2" style="display:none">
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">➕ Nouvelle promotion</p>
+        <div class="frow"><div class="fld"><label>Titre</label><input id="sp-t" placeholder="🎉 Happy Hour"/></div><div class="fld" style="max-width:80px"><label>Couleur</label><input type="color" id="sp-c" value="#0077b6"/></div></div>
+        <div class="fld"><label>Description</label><input id="sp-d" placeholder="20% sur les boissons"/></div>
+        <button class="btn btn-ocean" style="margin-bottom:0" onclick="addPromoStaff()">📢 Publier</button>
+      </div>
+      <div class="gl"><p class="adm-stl">Actives</p><div id="staff-promo-list"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  ADMIN RESTAURANT
+══════════════════════════════════════ -->
+<div id="s-admin" class="scr" style="background:#f0f9ff">
+  <div class="tbar"><button class="back" onclick="go('client')">←</button><h2>⚙️ Administration</h2><span style="background:rgba(255,255,255,.2);color:#fff;border-radius:20px;padding:2px 9px;font-size:10px;font-weight:800">ADMIN</span></div>
+  <div class="tabs"><button class="tbtn act" id="ad0" onclick="aTab(0)">🏪 Resto</button><button class="tbtn" id="ad1" onclick="aTab(1)">🍽️ Menu</button><button class="tbtn" id="ad2" onclick="aTab(2)">📢 Promos</button><button class="tbtn" id="ad3" onclick="aTab(3)">🏆 Fidélité</button><button class="tbtn" id="ad4" onclick="aTab(4)">👥 Équipe</button></div>
+  <div class="sb" style="padding:14px">
+
+    <div id="ad-t0">
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">🏪 Identité</p>
+        <div class="frow"><div class="fld"><label>Logo</label><input id="a-logo" style="font-size:22px;text-align:center"/></div><div class="fld" style="max-width:85px"><label>Couleur</label><input type="color" id="a-color"/></div></div>
+        <div class="fld"><label>Nom *</label><input id="a-name"/></div>
+        <div class="fld"><label>Slogan</label><input id="a-tag"/></div>
+        <div class="fld"><label>📍 Adresse</label><input id="a-addr"/></div>
+        <div class="frow"><div class="fld"><label>📞 Téléphone</label><input id="a-phone"/></div><div class="fld"><label>💬 WhatsApp</label><input id="a-wa"/></div></div>
+        <div class="fld"><label>📧 Email</label><input id="a-email"/></div>
+        <button class="btn btn-ocean" style="margin-bottom:0" onclick="saveResto()">💾 Enregistrer</button>
+      </div>
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">🔐 Changer le PIN Admin</p>
+        <div class="frow"><div class="fld"><label>Ancien PIN</label><input type="password" id="a-op" maxlength="6" placeholder="••••••"/></div><div class="fld"><label>Nouveau PIN</label><input type="password" id="a-np" maxlength="6" placeholder="••••••"/></div></div>
+        <button class="btn btn-ghost" style="margin-bottom:0" onclick="changePin()">🔑 Mettre à jour</button>
+      </div>
+      <div class="gl"><p class="adm-stl">📋 Licence</p>
+        <div class="gl2">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--faint);font-size:12px;font-weight:700">Type</span><span id="lic-td" style="color:var(--o1);font-size:12px;font-weight:800"></span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--faint);font-size:12px;font-weight:700">Clé</span><span id="lic-kd" style="font-family:'Courier New',monospace;font-size:10px;color:var(--txt);word-break:break-all;text-align:right;max-width:60%"></span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--faint);font-size:12px;font-weight:700">Activée le</span><span id="lic-dd" style="color:var(--faint);font-size:12px;font-weight:600"></span></div>
+        </div>
+        <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.22);border-radius:10px;padding:10px;font-size:11px;color:#92400e;font-weight:700;margin-top:10px">⚠️ Application propriété exclusive de ce restaurant. Aucun accès externe.</div>
+      </div>
+    </div>
+
+    <div id="ad-t1" style="display:none">
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">➕ Ajouter un plat</p>
+        <div class="frow"><div class="fld"><label>Emoji</label><input id="np-e" placeholder="🍗" style="font-size:18px;text-align:center"/></div><div class="fld"><label>Catégorie</label><select id="np-c"><option>Plat</option><option>Entrée</option><option>Dessert</option><option>Boisson</option></select></div></div>
+        <div class="fld"><label>Nom *</label><input id="np-n" placeholder="Nom du plat"/></div>
+        <div class="fld"><label>Description</label><input id="np-d" placeholder="Courte description"/></div>
+        <div class="fld"><label>Prix (FCFA) *</label><input id="np-p" type="number" placeholder="0"/></div>
+        <div style="display:flex;gap:14px;margin-bottom:12px">
+          <div class="tgl" onclick="tC('np-dj')"><div id="np-dj-t" class="tgl-track" style="background:#cbd5e1"><div class="tgl-thumb"></div></div>Menu du jour</div>
+          <div class="tgl" onclick="tC('np-av')"><div id="np-av-t" class="tgl-track" style="background:var(--grL)"><div class="tgl-thumb" style="left:22px"></div></div>Disponible</div>
+        </div>
+        <input type="hidden" id="np-dj" value="0"/><input type="hidden" id="np-av" value="1"/>
+        <button class="btn btn-gr" style="margin-bottom:0" onclick="addDish()">➕ Ajouter</button>
+      </div>
+      <div class="gl"><p class="adm-stl">📋 Menu (<span id="adm-mc">0</span> plats)</p><div id="adm-menu"></div></div>
+    </div>
+
+    <div id="ad-t2" style="display:none">
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">➕ Nouvelle promo</p>
+        <div class="frow"><div class="fld"><label>Titre</label><input id="pp-t" placeholder="🎉 Happy Hour"/></div><div class="fld" style="max-width:80px"><label>Couleur</label><input type="color" id="pp-c" value="#0077b6"/></div></div>
+        <div class="fld"><label>Description</label><input id="pp-d" placeholder="20% sur les boissons"/></div>
+        <div class="fld"><label>Expire le</label><input type="date" id="pp-dt"/></div>
+        <button class="btn btn-ocean" style="margin-bottom:0" onclick="addPromoAdmin()">📢 Publier</button>
+      </div>
+      <div class="gl"><p class="adm-stl">Actives</p><div id="adm-promos"></div></div>
+    </div>
+
+    <div id="ad-t3" style="display:none">
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">⚙️ Paramètres fidélité</p>
+        <div class="fld"><label>Taux de points (% du montant)</label><div style="display:flex;gap:7px;align-items:center"><input id="loy-pct" type="number" min="1" max="20" style="flex:1"/><span style="color:var(--o1);font-weight:800;font-size:14px">%</span></div></div>
+        <div class="fld"><label>Seuil repas gratuit (pts)</label><input id="loy-thr" type="number"/></div>
+        <p style="font-weight:800;color:var(--txt);font-size:13px;margin-bottom:10px">🏅 Réduction par badge</p>
+        <div id="badge-set" style="margin-bottom:12px"></div>
+        <button class="btn btn-ocean" style="margin-bottom:0" onclick="saveLoyalty()">💾 Enregistrer</button>
+      </div>
+      <div class="gl"><p class="adm-stl">📊 Vue globale</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="adm-stats"></div></div>
+    </div>
+
+    <div id="ad-t4" style="display:none">
+      <div class="gl" style="margin-bottom:12px"><p class="adm-stl">👥 Équipe</p><div id="adm-team"></div></div>
+      <div class="gl"><p class="adm-stl">➕ Ajouter un membre</p>
+        <div class="frow"><div class="fld"><label>Nom complet</label><input id="tm-n" placeholder="Prénom Nom"/></div><div class="fld"><label>Rôle</label><select id="tm-r"><option>Manager</option><option>Cuisinier</option><option>Promoteur</option></select></div></div>
+        <div class="fld"><label>PIN (4-6 chiffres)</label><input id="tm-p" type="password" maxlength="6" placeholder="••••••"/></div>
+        <button class="btn btn-gr" style="margin-bottom:0" onclick="addTeam()">➕ Ajouter</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+<div id="m-order" class="ov" style="display:none">
+  <div class="mdl su">
+    <div style="text-align:center;margin-bottom:14px"><div id="mo-e" style="font-size:56px"></div><p id="mo-n" style="font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--txt);margin:6px 0 2px"></p><p id="mo-d" style="color:var(--faint);font-size:12px;font-weight:600"></p><p id="mo-p" style="color:var(--o1);font-weight:800;font-size:22px;margin-top:6px"></p></div>
+    <p style="color:var(--faint);font-size:12px;font-weight:700;margin-bottom:8px">Quantité :</p>
+    <div style="display:flex;align-items:center;gap:20px;justify-content:center;margin-bottom:14px">
+      <button onclick="chgQ(-1)" style="background:var(--foam);border:1.5px solid var(--bdr);border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer">−</button>
+      <span id="mo-q" style="font-size:30px;font-weight:800;min-width:36px;text-align:center;color:var(--txt)">1</span>
+      <button onclick="chgQ(1)" style="background:var(--o1);border:none;border-radius:50%;width:44px;height:44px;color:#fff;font-size:22px;cursor:pointer">+</button>
+    </div>
+    <p style="color:var(--faint);font-size:12px;font-weight:700;margin-bottom:7px">🕐 Heure d'arrivée :</p>
+    <input type="time" id="mo-t" value="12:30" style="margin-bottom:12px"/>
+    <div class="gl2" style="display:flex;justify-content:space-between;margin-bottom:14px"><span style="color:var(--faint);font-size:13px;font-weight:700">Sous-total</span><span id="mo-s" style="color:var(--o1);font-weight:800;font-size:13px"></span></div>
+    <button class="btn btn-ocean" onclick="addToCart()">🛒 Ajouter au panier</button>
+    <button class="btn btn-ghost" style="margin-bottom:0" onclick="cM('m-order')">Annuler</button>
+  </div>
+</div>
+
+<div id="m-edit" class="ov" style="display:none">
+  <div class="mdl su">
+    <p style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:var(--o1);margin-bottom:14px">✏️ Modifier le plat</p>
+    <input type="hidden" id="ed-id"/>
+    <div class="frow"><div class="fld"><label>Emoji</label><input id="ed-e" style="font-size:20px;text-align:center"/></div><div class="fld"><label>Catégorie</label><select id="ed-c"><option>Plat</option><option>Entrée</option><option>Dessert</option><option>Boisson</option></select></div></div>
+    <div class="fld"><label>Nom</label><input id="ed-n"/></div><div class="fld"><label>Description</label><input id="ed-d"/></div><div class="fld"><label>Prix (FCFA)</label><input id="ed-p" type="number"/></div>
+    <div style="display:flex;gap:14px;margin-bottom:14px">
+      <div class="tgl" onclick="tC('ed-dj')"><div id="ed-dj-t" class="tgl-track" style="background:#cbd5e1"><div class="tgl-thumb"></div></div>Menu du jour</div>
+      <div class="tgl" onclick="tC('ed-av')"><div id="ed-av-t" class="tgl-track"><div class="tgl-thumb"></div></div>Disponible</div>
+    </div>
+    <input type="hidden" id="ed-dj" value="0"/><input type="hidden" id="ed-av" value="1"/>
+    <button class="btn btn-ocean" onclick="saveEdit()">💾 Enregistrer</button>
+    <button class="btn btn-ghost" style="margin-bottom:0" onclick="cM('m-edit')">Annuler</button>
+  </div>
+</div>
+
+<div id="m-inv" class="ov" style="display:none">
+  <div class="mdl su">
+    <div style="text-align:center;margin-bottom:12px"><div style="font-size:40px">🧾</div><p style="font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--o1)">Facture</p><p id="inv-num" style="color:var(--faint);font-size:11px;font-weight:600"></p></div>
+    <hr class="dvd"/><div id="inv-items"></div><hr class="dvd"/><div id="inv-totals"></div>
+    <div style="height:14px"></div>
+    <button class="btn btn-gr" onclick="openPayment()">💳 Procéder au paiement</button>
+    <button class="btn btn-ghost" style="margin-bottom:0" onclick="cM('m-inv')">Modifier</button>
+  </div>
+</div>
+
+<div id="m-pay" class="ov" style="display:none">
+  <div class="mdl su">
+    <p style="font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--o1);text-align:center">💳 Paiement</p>
+    <div class="gl2" style="text-align:center;margin:12px 0"><p style="color:var(--faint);font-size:12px;font-weight:700">Montant à payer</p><p id="pay-amt" style="font-family:'Playfair Display',serif;color:var(--o1);font-size:34px;font-weight:700;margin:0"></p></div>
+    <p style="font-weight:800;font-size:12px;color:var(--txt);margin-bottom:8px">Mode de paiement :</p>
+    <div class="gl2" style="cursor:pointer;font-size:13px;font-weight:700">📱 Wave / Orange Money / MTN MoMo</div>
+    <div class="gl2" style="cursor:pointer;font-size:13px;font-weight:700">🏦 Virement bancaire</div>
+    <div class="gl2" style="cursor:pointer;font-size:13px;font-weight:700">💵 Espèces sur place</div>
+    <div id="cap-zone" onclick="uploadCap()" style="background:rgba(224,247,250,.7);border:2px dashed rgba(0,119,182,.22);border-radius:13px;padding:22px;text-align:center;cursor:pointer;transition:.3s;margin:12px 0">
+      <div style="font-size:36px">📸</div><p style="color:var(--faint);font-size:12px;font-weight:700;margin-top:7px">Appuyez pour envoyer la capture du paiement</p>
+    </div>
+    <button id="btn-confirm" class="btn btn-ocean" onclick="confirmOrder()" style="display:none">✓ Confirmer la commande</button>
+    <button class="btn-wa" onclick="openWA()" style="margin-bottom:8px"><span>💬</span><span>Besoin d'aide ? WhatsApp</span></button>
+    <button class="btn btn-ghost" style="margin-bottom:0" onclick="cM('m-pay')">Annuler</button>
+  </div>
+</div>
+
+</div><!-- #app -->
+<script>
+'use strict';
+// ═══════════════════════════════════════
+// CONSTANTES
+// ═══════════════════════════════════════
+const BADGES=[
+  {name:'Fer',    min:0,  icon:'🔩',color:'#78716c',discount:1},
+  {name:'Bronze', min:5,  icon:'🥉',color:'#cd7f32',discount:3},
+  {name:'Or',     min:10, icon:'🥇',color:'#d4a017',discount:7},
+  {name:'Diamant',min:20, icon:'💎',color:'#2563eb',discount:10}
+];
+const CATS=['Plat','Entrée','Dessert','Boisson'];
+const LIC_KEY   = 'rapro_licenses';  // MÊME clé que le panneau développeur
+const ACTIVE_KEY= 'rapro_active';
+
+// ═══════════════════════════════════════
+// UTILITAIRES
+// ═══════════════════════════════════════
+function getBadge(t){return[...BADGES].reverse().find(b=>t>=b.min)||BADGES[0];}
+function uid(n=4){return Array.from({length:n},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*34)]).join('');}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function allLicenses(){return ld(LIC_KEY,[]);}
+
+// Normaliser une clé (majuscules, sans espaces)
+function nk(k){return(k||'').toString().trim().toUpperCase().replace(/\s+/g,'');}
+
+// ═══════════════════════════════════════
+// ÉTAT GLOBAL
+// ═══════════════════════════════════════
+let C=null, RT={pts:0,tickets:0,monthly:0,orders:[],history:[]};
+let cart=[], arrTime='12:30', selItem=null, curQty=1;
+let payFinal=0, staffRole='Admin';
+let promoIdx=0, promoTimer=null;
+let logoTaps=0, logoTapTimer=null;
+let curStaffTab=0, curAdminTab=0;
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let _tt;
+function toast(msg,type='info'){
+  const el=document.getElementById('toast');
+  const bg={success:'#166534',warn:'#78350f',info:'#075985',error:'#7f1d1d'};
+  el.textContent=msg; el.style.background=bg[type]||bg.info; el.style.color='#fff'; el.style.display='block';
+  clearTimeout(_tt); _tt=setTimeout(()=>el.style.display='none',3200);
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function go(scr){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('s-'+scr);
+  if(!el)return;
+  el.classList.add('on');
+  const b=el.querySelector('.sb'); if(b)b.scrollTop=0;
+  if(scr==='client')   renderClient();
+  if(scr==='loyalty')  renderLoyalty();
+  if(scr==='staff')    renderStaff();
+  if(scr==='admin')    renderAdmin();
+}
+
+// ═══════════════════════════════════════
+// DÉMARRAGE
+// ═══════════════════════════════════════
+window.addEventListener('load', () => {
+  // 1) Afficher la liste des restaurants disponibles
+  renderBootList();
+  // 2) Si un restaurant est déjà actif, l'ouvrir directement
+  const savedKey = ld(ACTIVE_KEY, null);
+  if(savedKey){
+    const lic = findLic(savedKey);
+    if(lic){ bootLoad(lic); return; }
+  }
+  go('boot');
+});
+
+function findLic(rawKey){
+  const k = nk(rawKey);
+  return allLicenses().find(l => nk(l.key) === k) || null;
+}
+
+function renderBootList(){
+  const all = allLicenses();
+  const container = document.getElementById('resto-list');
+  if(!container) return;
+
+  if(all.length === 0){
+    container.innerHTML = `
+      <div style="background:rgba(255,255,255,.15);border:1.5px dashed rgba(255,255,255,.4);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px">
+        <p style="color:rgba(255,255,255,.9);font-weight:800;font-size:15px;margin-bottom:6px">⚠️ Aucun restaurant trouvé</p>
+        <p style="color:rgba(255,255,255,.65);font-size:12px;font-weight:600">Ouvrez d'abord le panneau développeur (restoapp-developpeur.html) pour créer une licence, puis revenez ici.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = all.map(l => `
+    <div class="resto-card" onclick="activateByCard('${l.key}')">
+      <div class="ico">${l.logo||'🍽️'}</div>
+      <div class="info">
+        <h3>${l.name}</h3>
+        <p>${l.tag||''} ${l.tag&&l.addr?'·':''} ${l.addr||''}</p>
+        <p style="margin-top:3px;color:var(--o1);font-family:'Courier New',monospace;font-size:10px">${l.key}</p>
+      </div>
+      <div class="arr">→</div>
+    </div>`
+  ).join('');
+}
+
+// Clic sur une carte restaurant
+function activateByCard(key){
+  const lic = findLic(key);
+  if(!lic){ toast('Licence introuvable','error'); return; }
+  bootLoad(lic);
+  toast('✅ Bienvenue chez '+lic.name,'success');
+}
+
+// Saisie manuelle de clé
+function activateByKey(){
+  const raw = document.getElementById('boot-key')?.value || '';
+  if(!raw.trim()){ toast('Entrez une clé de licence','warn'); return; }
+  const lic = findLic(raw);
+  if(!lic){
+    renderBootList(); // rafraîchir la liste au cas où
+    toast('❌ Clé non reconnue. Cliquez directement sur votre restaurant ci-dessus.','error');
+    return;
+  }
+  bootLoad(lic);
+  toast('✅ Bienvenue chez '+lic.name,'success');
+}
+
+function bootLoad(lic){
+  C  = JSON.parse(JSON.stringify(lic)); // copie profonde
+  sv(ACTIVE_KEY, C.key);
+  RT = ld('rapro_rt_'+C.key, {pts:0,tickets:0,monthly:0,orders:[],history:[]});
+  const cust = getCust();
+  if(!cust){
+    document.getElementById('cl-logo').textContent  = C.logo||'🍽️';
+    document.getElementById('cl-rname').textContent = C.name;
+    document.getElementById('cl-rtag').textContent  = C.tag||'';
+    go('clientlogin');
+  } else {
+    go('client');
+  }
+  startPromoLoop();
+}
+
+// ═══════════════════════════════════════
+// PROFIL CLIENT
+// ═══════════════════════════════════════
+function clientRegister(){
+  const name=(document.getElementById('cl-name')?.value||'').trim();
+  const wa  =(document.getElementById('cl-wa')?.value||'').trim();
+  if(!name||!wa){toast('Remplissez tous les champs','warn');return;}
+  sv('rapro_cust_'+C.key,{name,wa,joined:new Date().toLocaleDateString('fr')});
+  go('client'); toast('Bienvenue '+name+' ! 🎉','success');
+}
+function getCust(){return ld('rapro_cust_'+(C?.key||''),null);}
+function saveRT(){sv('rapro_rt_'+C.key,RT);}
+function saveC(){
+  const all=allLicenses(); const idx=all.findIndex(l=>l.key===C.key);
+  if(idx>=0)all[idx]=C; else all.push(C);
+  sv(LIC_KEY,all);
+}
+
+// ═══════════════════════════════════════
+// PROMOS
+// ═══════════════════════════════════════
+function startPromoLoop(){
+  if(promoTimer)clearInterval(promoTimer);
+  if(!C||!(C.promos||[]).length)return;
+  promoTimer=setInterval(()=>{promoIdx=(promoIdx+1)%C.promos.length;renderPromo();},4000);
+  renderPromo();
+}
+function renderPromo(){
+  const el=document.getElementById('promo-banner'); if(!el)return;
+  if(!C||!(C.promos||[]).length){el.innerHTML='';return;}
+  const p=C.promos[promoIdx%C.promos.length];
+  const dots=C.promos.map((_,i)=>`<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${i===promoIdx%C.promos.length?p.color:'rgba(0,0,0,.2)'};margin-right:3px;transition:.3s"></span>`).join('');
+  el.innerHTML=`<div onclick="promoIdx=(promoIdx+1)%(C.promos.length||1);renderPromo()" style="background:linear-gradient(135deg,${p.color}18,${p.color}08);border:1.5px solid ${p.color}44;border-radius:15px;padding:13px;cursor:pointer">
+    <div style="font-weight:800;color:${p.color};font-size:13px">${p.title}</div>
+    <div style="color:#374151;font-size:12px;font-weight:600;margin-top:3px">${p.desc}</div>
+    ${p.date?`<div style="color:#6b7280;font-size:10px;font-weight:700;margin-top:3px">⏳ ${p.date}</div>`:''}
+    <div style="margin-top:8px">${dots}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// RENDU CLIENT
+// ═══════════════════════════════════════
+function renderClient(){
+  if(!C)return;
+  const cust=getCust();
+  document.getElementById('h-logo').textContent=C.logo||'🍽️';
+  document.getElementById('h-name').textContent=C.name;
+  document.getElementById('h-tag').textContent=C.tag||'';
+  document.getElementById('h-cname').textContent=cust?.name||'Invité';
+  document.getElementById('wa-num').textContent=C.wa?`💬 ${C.wa}`:'';
+  document.getElementById('pin-hint').textContent=`PIN admin initial : ${C.adminPin||'1234'}`;
+  document.getElementById('staff-rname').textContent=`Équipe de ${C.name}`;
+  updateBadgeBar(); renderPromo(); renderDailyCards(); renderAllDishes(); renderFullMenu(); updateCartBar();
+}
+function updateBadgeBar(){
+  const b=getBadge(RT.tickets);
+  document.getElementById('h-badge').innerHTML=`<span class="tag" style="background:${b.color}22;color:${b.color};border:1px solid ${b.color}44;font-size:10px">${b.icon} ${b.name} -${b.discount}%</span>`;
+  document.getElementById('h-pts').textContent=`✨ ${RT.pts.toLocaleString()} pts`;
+}
+function clientTab(t){
+  document.getElementById('tab-home').style.display=t==='home'?'block':'none';
+  document.getElementById('tab-menu').style.display=t==='menu'?'block':'none';
+  [document.getElementById('ht0'),document.getElementById('ht1')].forEach((el,i)=>{
+    const act=i===['home','menu'].indexOf(t);
+    el.style.background=act?'rgba(255,255,255,.9)':'rgba(255,255,255,.15)';
+    el.style.color=act?'var(--o1)':'rgba(255,255,255,.85)';
+  });
+  document.querySelectorAll('.bnav button').forEach((b,i)=>b.classList.toggle('act',i===['home','menu'].indexOf(t)));
+}
+function renderDailyCards(){
+  const d=(C.menu||[]).filter(m=>m.daily&&m.available);
+  document.getElementById('daily-cards').innerHTML=d.length
+    ?d.map(item=>`<div class="gl" onclick="openOrder(${item.id})" style="min-width:150px;flex-shrink:0;text-align:center;cursor:pointer;padding:14px;transition:.15s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <div style="font-size:44px">${item.emoji}</div>
+      <p style="font-weight:800;font-size:12px;color:var(--txt);margin:5px 0 2px">${item.name}</p>
+      <p style="color:var(--o1);font-weight:800;font-size:13px">${item.price.toLocaleString()} F</p>
+      <span class="tag" style="background:rgba(22,163,74,.1);color:#166534;border:1px solid rgba(22,163,74,.22);margin-top:6px;font-size:9px">☀️ Menu du jour</span>
+    </div>`).join('')
+    :`<p style="color:var(--faint);font-size:13px;font-weight:600;padding:8px 0">Aucun menu du jour configuré</p>`;
+}
+function renderAllDishes(){
+  let html='';
+  CATS.forEach(cat=>{
+    const its=(C.menu||[]).filter(m=>m.cat===cat&&m.available);
+    if(!its.length)return;
+    html+=`<p style="color:var(--faint);font-size:12px;font-weight:800;margin-bottom:7px">${cat}s</p>`;
+    its.forEach(item=>{html+=dH(item,false);});
+  });
+  document.getElementById('all-dishes').innerHTML=html||`<p style="color:var(--faint);font-size:13px;font-weight:600">Aucun plat disponible</p>`;
+}
+function renderFullMenu(){document.getElementById('full-menu').innerHTML=(C.menu||[]).map(item=>dH(item,true)).join('');}
+function dH(item,showCat){
+  return`<div class="gl" onclick="${item.available?`openOrder(${item.id})`:''}" style="margin-bottom:9px;display:flex;align-items:center;gap:10px;cursor:${item.available?'pointer':'default'};opacity:${item.available?1:.5};transition:.15s" onmouseover="this.style.transform='${item.available?'translateX(2px)':''}'" onmouseout="this.style.transform=''">
+    <span style="font-size:32px">${item.emoji}</span>
+    <div style="flex:1">
+      <p style="font-weight:800;font-size:13px;color:var(--txt);margin:0 0 2px">${item.name}</p>
+      <p style="color:var(--faint);font-size:11px;font-weight:600;margin:0">${item.desc||''}</p>
+      ${showCat?`<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+        <span class="tag" style="background:#eff6ff;color:var(--o1);border:1px solid #bfdbfe;font-size:9px">${item.cat}</span>
+        ${item.daily?'<span class="tag" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-size:9px">☀️ Jour</span>':''}
+        ${!item.available?'<span class="tag" style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-size:9px">Indispo</span>':''}
+      </div>`:''}
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <p style="color:var(--o1);font-weight:800;font-size:15px;margin:0">${item.price.toLocaleString()}</p>
+      <p style="color:var(--faint);font-size:10px;font-weight:700;margin:0">FCFA</p>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// COMMANDE
+// ═══════════════════════════════════════
+function openOrder(id){
+  const item=(C.menu||[]).find(m=>m.id===id);
+  if(!item||!item.available){toast('Ce plat est indisponible','warn');return;}
+  selItem=item; curQty=1;
+  document.getElementById('mo-e').textContent=item.emoji;
+  document.getElementById('mo-n').textContent=item.name;
+  document.getElementById('mo-d').textContent=item.desc||'';
+  document.getElementById('mo-p').textContent=item.price.toLocaleString()+' FCFA';
+  document.getElementById('mo-q').textContent=1;
+  document.getElementById('mo-s').textContent=item.price.toLocaleString()+' FCFA';
+  document.getElementById('m-order').style.display='flex';
+}
+function chgQ(d){
+  curQty=Math.max(1,curQty+d);
+  document.getElementById('mo-q').textContent=curQty;
+  if(selItem) document.getElementById('mo-s').textContent=(selItem.price*curQty).toLocaleString()+' FCFA';
+}
+function addToCart(){
+  if(!selItem)return;
+  arrTime=document.getElementById('mo-t').value;
+  const ex=cart.find(i=>i.id===selItem.id);
+  if(ex)ex.qty+=curQty; else cart.push({...selItem,qty:curQty});
+  updateCartBar(); cM('m-order');
+  toast(`🛒 ${selItem.name} ajouté !`,'success');
+}
+function clearCart(){cart=[];updateCartBar();}
+function updateCartBar(){
+  const b=getBadge(RT.tickets);
+  const sub=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const disc=Math.round(sub*b.discount/100);
+  const total=sub-disc;
+  const cb=document.getElementById('cbar'), bn=document.getElementById('bnav');
+  if(cart.length>0){
+    cb.style.display='block'; bn.style.display='none';
+    document.getElementById('cart-count').textContent=cart.reduce((a,i)=>a+i.qty,0)+' article(s)';
+    document.getElementById('cart-disc').textContent=b.discount>0?`-${b.discount}% ${b.icon}`:'';
+    document.getElementById('cart-total').textContent=total.toLocaleString()+' F';
+  } else {cb.style.display='none'; bn.style.display='flex';}
+}
+
+// ═══════════════════════════════════════
+// FACTURE & PAIEMENT
+// ═══════════════════════════════════════
+function openInvoice(){
+  const b=getBadge(RT.tickets);
+  const sub=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const disc=Math.round(sub*b.discount/100);
+  const total=sub-disc; payFinal=total;
+  document.getElementById('inv-num').textContent='N° '+uid(3)+uid(5)+' · '+new Date().toLocaleDateString('fr');
+  document.getElementById('inv-items').innerHTML=cart.map(i=>`<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:700;color:var(--txt)">${i.emoji} ${i.name} ×${i.qty}</span><span style="color:var(--o1);font-size:13px;font-weight:800">${(i.price*i.qty).toLocaleString()} F</span></div>`).join('');
+  document.getElementById('inv-totals').innerHTML=
+    `<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:var(--faint);font-size:13px;font-weight:700">Sous-total</span><span style="font-size:13px;font-weight:700">${sub.toLocaleString()} F</span></div>`+
+    (b.discount>0?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:#166534;font-size:13px;font-weight:700">Badge ${b.icon} (-${b.discount}%)</span><span style="color:#166534;font-size:13px;font-weight:800">-${disc.toLocaleString()} F</span></div>`:'')+
+    `<div style="display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-top:8px"><span style="color:var(--txt)">TOTAL</span><span style="color:var(--o1)">${total.toLocaleString()} FCFA</span></div><p style="color:var(--faint);font-size:11px;font-weight:700;margin-top:6px">🕐 Arrivée prévue : ${arrTime}</p>`;
+  document.getElementById('m-inv').style.display='flex';
+}
+function openPayment(){
+  document.getElementById('pay-amt').textContent=payFinal.toLocaleString()+' FCFA';
+  const cz=document.getElementById('cap-zone');
+  cz.style.cssText='background:rgba(224,247,250,.7);border:2px dashed rgba(0,119,182,.22);border-radius:13px;padding:22px;text-align:center;cursor:pointer;transition:.3s;margin:12px 0';
+  cz.innerHTML='<div style="font-size:36px">📸</div><p style="color:var(--faint);font-size:12px;font-weight:700;margin-top:7px">Appuyez pour envoyer la capture du paiement</p>';
+  document.getElementById('btn-confirm').style.display='none';
+  cM('m-inv'); document.getElementById('m-pay').style.display='flex';
+}
+function uploadCap(){
+  const cz=document.getElementById('cap-zone');
+  cz.style.background='rgba(22,163,74,.07)'; cz.style.border='2px dashed #16a34a';
+  cz.innerHTML='<div style="font-size:36px">✅</div><p style="color:#166534;font-size:12px;font-weight:800;margin-top:7px">Capture envoyée avec succès !</p>';
+  document.getElementById('btn-confirm').style.display='block';
+}
+function confirmOrder(){
+  const oid=uid(3), pct=C?.loyaltyPct||5, pts=Math.round(payFinal*pct/100);
+  const cust=getCust();
+  RT.orders=[...RT.orders,{id:oid,client:cust?.name||'Client',items:[...cart],total:payFinal,time:arrTime,date:new Date().toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'}),status:'pending'}];
+  RT.history=[{date:"À l'instant",items:cart.map(i=>i.name).join(', '),total:payFinal,pts},...RT.history];
+  RT.pts+=pts; RT.tickets+=1; RT.monthly+=1;
+  saveRT(); cart=[]; cM('m-pay'); updateCartBar(); updateBadgeBar();
+  toast(`✅ Commande #${oid} confirmée ! +${pts} pts`,'success');
+}
+
+// ═══════════════════════════════════════
+// WHATSAPP + LOGO TAP
+// ═══════════════════════════════════════
+function openWA(){
+  if(!C?.wa){toast('WhatsApp non configuré','warn');return;}
+  const num=C.wa.replace(/[^0-9]/g,'');
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent('Bonjour '+C.name+' !')}`, '_blank');
+}
+function logoTap(){
+  logoTaps++; clearTimeout(logoTapTimer);
+  logoTapTimer=setTimeout(()=>logoTaps=0,2000);
+  if(logoTaps>=5){logoTaps=0; go('stafflogin');}
+}
+
+// ═══════════════════════════════════════
+// FIDÉLITÉ
+// ═══════════════════════════════════════
+function renderLoyalty(){
+  if(!C)return;
+  const b=getBadge(RT.tickets), next=BADGES.find(x=>x.min>RT.tickets);
+  const prog=next?((RT.tickets-b.min)/(next.min-b.min))*100:100;
+  document.getElementById('loy-pts').textContent=RT.pts.toLocaleString();
+  document.getElementById('reward-notif').style.display=RT.pts>=(C.loyaltyThreshold||2000)?'block':'none';
+  document.getElementById('loy-badge-card').innerHTML=
+    `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="font-size:44px">${b.icon}</span><div><p style="font-family:'Playfair Display',serif;font-weight:700;color:${b.color};font-size:21px;margin:0">Badge ${b.name}</p><p style="color:var(--faint);font-size:12px;font-weight:700;margin:2px 0 0">-${b.discount}% de réduction permanente</p></div></div>`+
+    (next?`<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:5px"><span>${RT.tickets} tickets</span><span>→ ${next.name} ${next.icon} à ${next.min}</span></div><div class="pbar"><div class="pfill" style="background:linear-gradient(90deg,${b.color},${next.color});width:${prog}%"></div></div>`
+    :`<p style="color:#166534;font-size:13px;font-weight:800;text-align:center">🎉 Niveau maximum !</p>`);
+  const badges=C.badges||BADGES;
+  document.getElementById('loy-all-badges').innerHTML=badges.map(bx=>`<div class="gl" style="text-align:center;opacity:${RT.tickets>=bx.min?1:.45};border:1.5px solid ${RT.tickets>=bx.min?bx.color:'rgba(0,119,182,.1)'};padding:14px"><div style="font-size:28px">${bx.icon}</div><div style="font-weight:800;color:${bx.color};font-size:13px">${bx.name}</div><div style="color:var(--faint);font-size:11px;font-weight:600">${bx.min}+ tickets</div><div style="color:#166534;font-weight:800;font-size:12px;margin-top:2px">-${bx.discount}%</div></div>`).join('');
+  document.getElementById('loy-mon').textContent=Math.min(RT.monthly,20)+'/20';
+  document.getElementById('loy-mbar').style.width=Math.min(RT.monthly/20*100,100)+'%';
+  document.getElementById('loy-history').innerHTML=RT.history.length===0?'<p style="color:var(--faint);font-size:13px;font-weight:600">Aucun historique.</p>':
+    RT.history.map(h=>`<div class="gl" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800;font-size:13px;margin:0;color:var(--txt)">${h.date}</p><p style="color:var(--faint);font-size:11px;font-weight:600;margin:0">${h.items}</p></div><div style="text-align:right"><p style="color:var(--o1);font-weight:800;font-size:13px;margin:0">${h.total.toLocaleString()} F</p><p style="color:#166534;font-size:11px;font-weight:800;margin:0">+${h.pts} pts</p></div></div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// STAFF LOGIN
+// ═══════════════════════════════════════
+function selRole(r){
+  staffRole=r;
+  ['Admin','Manager','Cuisinier','Promoteur'].forEach(x=>{
+    const el=document.getElementById('r-'+x); if(!el)return;
+    el.style.border=x===r?'2px solid var(--o1)':'1px solid rgba(0,119,182,.15)';
+    el.style.boxShadow=x===r?'0 0 0 3px rgba(0,119,182,.1)':'';
+    const sm=el.querySelector('small'); if(sm)sm.style.color=x===r?'var(--o1)':'var(--faint)';
+  });
+}
+function doStaffLogin(){
+  const pin=document.getElementById('staff-pin')?.value;
+  if(!pin||pin.length<4){toast('PIN de 4 chiffres min. requis','warn');return;}
+  document.getElementById('staff-pin').value='';
+  if(staffRole==='Admin'){
+    if(pin!==(C?.adminPin||'1234')){toast('PIN Admin incorrect','warn');return;}
+    renderAdmin(); go('admin'); return;
+  }
+  const member=(C?.team||[]).find(m=>m.role===staffRole&&m.pin===pin);
+  if(!member&&pin!==(C?.adminPin||'1234')){toast('PIN incorrect','warn');return;}
+  document.getElementById('staff-title').textContent='Dashboard — '+staffRole;
+  curStaffTab=0; renderStaff(); go('staff');
+  toast('Connecté : '+staffRole,'success');
+}
+
+// ═══════════════════════════════════════
+// STAFF DASHBOARD
+// ═══════════════════════════════════════
+function sTab(i){
+  curStaffTab=i;
+  [0,1,2].forEach(j=>{
+    document.getElementById('st'+j).classList.toggle('act',j===i);
+    document.getElementById('staff-t'+j).style.display=j===i?'block':'none';
+  });
+  if(i===0)renderOrders(); if(i===1)renderStaffStats(); if(i===2)renderStaffPromos();
+}
+function renderStaff(){
+  const pend=RT.orders.filter(o=>o.status==='pending');
+  const al=document.getElementById('staff-alert');
+  if(pend.length>0){
+    al.style.display='flex';
+    document.getElementById('staff-alert-txt').innerHTML=`<p style="color:#991b1b;font-weight:800;margin:0;font-size:13px">${pend.length} commande(s) en attente</p><p style="color:var(--faint);font-size:11px;font-weight:600;margin:0">Toute l'équipe est notifiée</p>`;
+  } else al.style.display='none';
+  sTab(curStaffTab);
+}
+function renderOrders(){
+  const pend=RT.orders.filter(o=>o.status==='pending');
+  const rdy=RT.orders.filter(o=>o.status==='ready');
+  const canReady=staffRole==='Manager'||staffRole==='Cuisinier';
+  document.getElementById('pending-list').innerHTML=pend.length===0
+    ?`<p style="color:var(--faint);font-size:13px;font-weight:600;margin-bottom:12px">Aucune commande en attente.</p>`
+    :pend.map(o=>`<div class="gl" style="margin-bottom:11px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+        <span style="font-weight:800;font-size:13px;color:var(--txt)">#${o.id} — ${o.client}</span>
+        <span class="tag" style="background:rgba(247,127,0,.1);color:var(--acc);border:1px solid rgba(247,127,0,.22)">🕐 ${o.time}</span>
+      </div>
+      ${o.items.map(it=>`<p style="color:var(--faint);font-size:12px;font-weight:700;margin:2px 0">${it.emoji} ${it.name} × ${it.qty}</p>`).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px">
+        <span style="color:var(--o1);font-weight:800;font-size:14px">${o.total.toLocaleString()} FCFA</span>
+        ${canReady?`<button onclick="markReady('${o.id}')" style="background:linear-gradient(135deg,#166534,#16a34a);color:#fff;border:none;border-radius:9px;padding:7px 14px;cursor:pointer;font-weight:800;font-size:12px;font-family:'Nunito',sans-serif">✓ Prête</button>`:''}
+      </div>
+    </div>`).join('');
+  document.getElementById('ready-list').innerHTML=rdy.length===0
+    ?`<p style="color:var(--faint);font-size:13px;font-weight:600">Aucune commande prête.</p>`
+    :rdy.map(o=>`<div class="gl" style="margin-bottom:8px;display:flex;justify-content:space-between;opacity:.75;border-color:rgba(22,163,74,.28)"><span style="font-weight:800;color:var(--txt)">#${o.id} — ${o.client}</span><span style="color:#166534;font-weight:800;font-size:12px">✓ Prête</span></div>`).join('');
+}
+function markReady(id){
+  RT.orders=RT.orders.map(o=>o.id===id?{...o,status:'ready'}:o);
+  saveRT(); renderOrders(); renderStaff();
+  toast(`🍽️ #${id} prête !`,'success');
+}
+function renderStaffStats(){
+  const pend=RT.orders.filter(o=>o.status==='pending').length;
+  const rdy=RT.orders.filter(o=>o.status==='ready').length;
+  document.getElementById('staff-stats').innerHTML=
+    [['🧾','Commandes',RT.orders.length],['💰','Revenus',RT.orders.reduce((a,o)=>a+o.total,0).toLocaleString()+' F'],['⏳','En attente',pend],['✅','Complétées',rdy]]
+    .map(([ic,lb,v])=>`<div style="background:rgba(255,255,255,.9);border:1px solid var(--bdr);border-radius:14px;padding:14px;text-align:center"><div style="font-size:24px">${ic}</div><div style="color:var(--o1);font-weight:800;font-size:22px;font-family:'Playfair Display',serif">${v}</div><div style="color:var(--faint);font-size:12px;font-weight:700">${lb}</div></div>`).join('');
+}
+function renderStaffPromos(){
+  document.getElementById('staff-promo-list').innerHTML=(C?.promos||[]).map(p=>`<div class="gl2" style="border-left:3px solid ${p.color}"><p style="color:${p.color};font-weight:800;font-size:13px;margin:0">${p.title}</p><p style="color:var(--faint);font-size:12px;font-weight:600;margin:3px 0 0">${p.desc}</p></div>`).join('')
+    ||`<p style="color:var(--faint);font-size:13px;font-weight:600">Aucune promotion active.</p>`;
+}
+function addPromoStaff(){
+  const t=document.getElementById('sp-t')?.value; if(!t){toast('Titre requis','warn');return;}
+  if(!C.promos)C.promos=[];
+  C.promos.push({id:Date.now(),title:t,desc:document.getElementById('sp-d')?.value||'',color:document.getElementById('sp-c')?.value||'#0077b6',date:''});
+  document.getElementById('sp-t').value=''; document.getElementById('sp-d').value='';
+  saveC(); renderStaffPromos(); renderPromo(); toast('📢 Promotion publiée !','success');
+}
+
+// ═══════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════
+function aTab(i){
+  curAdminTab=i;
+  for(let j=0;j<5;j++){
+    document.getElementById('ad'+j).classList.toggle('act',j===i);
+    document.getElementById('ad-t'+j).style.display=j===i?'block':'none';
+  }
+  if(i===0)renderAdResto(); if(i===1)renderMenuAdmin(); if(i===2)renderPromoAdmin();
+  if(i===3)renderLoyaltyAdmin(); if(i===4)renderTeamAdmin();
+}
+function renderAdmin(){if(!C)return; aTab(curAdminTab);}
+function renderAdResto(){
+  if(!C)return;
+  ['logo','name','tag','addr','phone','wa','email'].forEach(f=>{const el=document.getElementById('a-'+f);if(el)el.value=C[f]||'';});
+  document.getElementById('a-color').value=C.color||'#0077b6';
+  document.getElementById('lic-td').textContent={trial:'Essai (7j)',basic:'Basic (1 mois)',pro:'Pro (1 an)'}[C.licType]||C.licType||'—';
+  document.getElementById('lic-kd').textContent=C.key||'—';
+  document.getElementById('lic-dd').textContent=C.genDate?new Date(C.genDate).toLocaleDateString('fr'):'—';
+}
+function saveResto(){
+  if(!C)return;
+  ['logo','name','tag','addr','phone','wa','email'].forEach(f=>{const el=document.getElementById('a-'+f);if(el)C[f]=el.value;});
+  C.color=document.getElementById('a-color')?.value||'#0077b6';
+  saveC(); renderClient(); toast('✅ Informations sauvegardées !','success');
+}
+function changePin(){
+  const op=document.getElementById('a-op')?.value, np=document.getElementById('a-np')?.value;
+  if(op!==(C?.adminPin||'1234')){toast('Ancien PIN incorrect','warn');return;}
+  if(!np||np.length<4){toast('Nouveau PIN trop court','warn');return;}
+  C.adminPin=np; saveC();
+  document.getElementById('a-op').value=''; document.getElementById('a-np').value='';
+  toast('✅ PIN mis à jour !','success');
+}
+
+// Toggle switches
+function tC(id){
+  const inp=document.getElementById(id), track=document.getElementById(id+'-t'), thumb=track?.querySelector('.tgl-thumb');
+  const val=inp.value==='1'?'0':'1'; inp.value=val;
+  if(track)track.style.background=val==='1'?'var(--grL)':'#cbd5e1';
+  if(thumb)thumb.style.left=val==='1'?'22px':'2px';
+}
+function gC(id){return document.getElementById(id)?.value==='1';}
+function sC(id,val){
+  const inp=document.getElementById(id), track=document.getElementById(id+'-t'), thumb=track?.querySelector('.tgl-thumb');
+  if(inp)inp.value=val?'1':'0';
+  if(track)track.style.background=val?'var(--grL)':'#cbd5e1';
+  if(thumb)thumb.style.left=val?'22px':'2px';
+}
+
+function renderMenuAdmin(){
+  if(!C)return; const menu=C.menu||[];
+  document.getElementById('adm-mc').textContent=menu.length;
+  document.getElementById('adm-menu').innerHTML=menu.map(item=>`<div class="mrow">
+    <div class="avdot" style="background:${item.available?'#16a34a':'#dc2626'}"></div>
+    <span style="font-size:26px">${item.emoji}</span>
+    <div style="flex:1"><p style="font-weight:800;font-size:12px;color:var(--txt);margin:0">${item.name}</p><p style="color:var(--faint);font-size:10px;font-weight:700;margin:0">${item.cat} · ${item.price.toLocaleString()} F${item.daily?' · ☀️':''}</p></div>
+    <div style="display:flex;gap:4px;flex-shrink:0">
+      <button onclick="openEdit(${item.id})" class="bsm" style="background:var(--o2);color:#fff;border:none">✏️</button>
+      <button onclick="tglAvail(${item.id})" class="bsm" style="background:${item.available?'#dc2626':'#16a34a'};color:#fff;border:none">${item.available?'⛔':'✅'}</button>
+      <button onclick="delDish(${item.id})" class="bsm" style="background:rgba(153,27,27,.08);color:#dc2626;border:1px solid rgba(153,27,27,.2)">🗑</button>
+    </div>
+  </div>`).join('');
+}
+function addDish(){
+  if(!C)return;
+  const name=document.getElementById('np-n')?.value, price=parseInt(document.getElementById('np-p')?.value);
+  if(!name||!price){toast('Nom et prix requis','warn');return;}
+  if(!C.menu)C.menu=[];
+  C.menu.push({id:Date.now(),name,price,emoji:document.getElementById('np-e')?.value||'🍽️',cat:document.getElementById('np-c')?.value||'Plat',desc:document.getElementById('np-d')?.value||'',daily:gC('np-dj'),available:gC('np-av')});
+  ['np-n','np-p','np-d','np-e'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  sC('np-dj',false); sC('np-av',true); saveC(); renderMenuAdmin(); toast('✅ Plat ajouté !','success');
+}
+function tglAvail(id){const item=(C.menu||[]).find(m=>m.id===id);if(item){item.available=!item.available;saveC();renderMenuAdmin();toast(`${item.available?'✅':'⛔'} ${item.name}`);}}
+function delDish(id){const item=(C.menu||[]).find(m=>m.id===id);if(!item||!confirm(`Supprimer "${item.name}" ?`))return;C.menu=C.menu.filter(m=>m.id!==id);saveC();renderMenuAdmin();toast('🗑 Supprimé');}
+function openEdit(id){
+  const item=(C.menu||[]).find(m=>m.id===id); if(!item)return;
+  document.getElementById('ed-id').value=id;
+  document.getElementById('ed-e').value=item.emoji; document.getElementById('ed-n').value=item.name;
+  document.getElementById('ed-d').value=item.desc||''; document.getElementById('ed-p').value=item.price;
+  document.getElementById('ed-c').value=item.cat;
+  sC('ed-dj',item.daily); sC('ed-av',item.available);
+  document.getElementById('m-edit').style.display='flex';
+}
+function saveEdit(){
+  const id=parseInt(document.getElementById('ed-id')?.value), item=(C.menu||[]).find(m=>m.id===id); if(!item)return;
+  item.emoji=document.getElementById('ed-e')?.value||item.emoji;
+  item.name=document.getElementById('ed-n')?.value||item.name;
+  item.desc=document.getElementById('ed-d')?.value||'';
+  item.price=parseInt(document.getElementById('ed-p')?.value)||item.price;
+  item.cat=document.getElementById('ed-c')?.value||item.cat;
+  item.daily=gC('ed-dj'); item.available=gC('ed-av');
+  cM('m-edit'); saveC(); renderMenuAdmin(); toast(`✅ "${item.name}" modifié !`,'success');
+}
+function renderPromoAdmin(){
+  document.getElementById('adm-promos').innerHTML=(C?.promos||[]).length===0
+    ?`<p style="color:var(--faint);font-size:13px;font-weight:600">Aucune promotion.</p>`
+    :(C.promos||[]).map((p,i)=>`<div class="gl2" style="border-left:3px solid ${p.color}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><p style="color:${p.color};font-weight:800;font-size:13px;margin:0">${p.title}</p><p style="color:var(--faint);font-size:12px;font-weight:600;margin:3px 0 0">${p.desc}</p>${p.date?`<p style="color:var(--faint);font-size:10px;font-weight:700;margin-top:2px">⏳ ${p.date}</p>`:''}</div><button onclick="delPromo(${i})" class="bsm" style="background:rgba(153,27,27,.08);color:#dc2626;border:1px solid rgba(153,27,27,.18);flex-shrink:0;margin-left:8px">🗑</button></div></div>`).join('');
+}
+function addPromoAdmin(){
+  if(!C)return; const t=document.getElementById('pp-t')?.value; if(!t){toast('Titre requis','warn');return;}
+  if(!C.promos)C.promos=[];
+  C.promos.push({id:Date.now(),title:t,desc:document.getElementById('pp-d')?.value||'',color:document.getElementById('pp-c')?.value||'#0077b6',date:document.getElementById('pp-dt')?.value||''});
+  ['pp-t','pp-d','pp-dt'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  saveC(); renderPromoAdmin(); renderPromo(); toast('📢 Promotion publiée !','success');
+}
+function delPromo(i){if(!C.promos)return;C.promos.splice(i,1);promoIdx=0;saveC();renderPromoAdmin();renderPromo();toast('🗑 Supprimée');}
+function renderLoyaltyAdmin(){
+  if(!C)return;
+  document.getElementById('loy-pct').value=C.loyaltyPct||5;
+  document.getElementById('loy-thr').value=C.loyaltyThreshold||2000;
+  const badges=C.badges||BADGES;
+  document.getElementById('badge-set').innerHTML=badges.map((b,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><span style="font-size:18px">${b.icon}</span><span style="font-weight:800;color:${b.color};width:62px;font-size:12px">${b.name}</span><span style="color:var(--faint);font-size:11px;font-weight:700;flex:1">≥${b.min} tickets</span><div style="display:flex;align-items:center;gap:3px"><input type="number" value="${b.discount}" min="0" max="50" onchange="if(C.badges)C.badges[${i}].discount=+this.value" style="width:52px;text-align:center;font-size:12px;padding:6px 8px"/><span style="color:var(--faint);font-size:12px;font-weight:700">%</span></div></div>`).join('');
+  document.getElementById('adm-stats').innerHTML=
+    [['🧾','Commandes',RT.orders.length],['✨','Points actifs',RT.pts.toLocaleString()],['🎫','Tickets',RT.tickets],['💰','CA Total',RT.orders.reduce((a,o)=>a+o.total,0).toLocaleString()+' F']]
+    .map(([ic,lb,v])=>`<div style="background:rgba(255,255,255,.9);border:1px solid var(--bdr);border-radius:14px;padding:14px;text-align:center"><div style="font-size:22px">${ic}</div><div style="color:var(--o1);font-weight:800;font-size:18px">${v}</div><div style="color:var(--faint);font-size:11px;font-weight:700">${lb}</div></div>`).join('');
+}
+function saveLoyalty(){if(!C)return;C.loyaltyPct=+document.getElementById('loy-pct')?.value||5;C.loyaltyThreshold=+document.getElementById('loy-thr')?.value||2000;saveC();toast('✅ Fidélité sauvegardée !','success');}
+function renderTeamAdmin(){
+  if(!C)return; const team=C.team||[];
+  document.getElementById('adm-team').innerHTML=team.length===0
+    ?`<p style="color:var(--faint);font-size:13px;font-weight:600;margin-bottom:12px">Aucun membre.</p>`
+    :team.map((m,i)=>`<div class="gl2" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:22px">${m.role==='Manager'?'👔':m.role==='Cuisinier'?'👨‍🍳':'📢'}</span><div style="flex:1"><p style="font-weight:800;font-size:13px;color:var(--txt);margin:0">${m.name}</p><p style="color:var(--faint);font-size:11px;font-weight:700;margin:0">${m.role} · PIN : ${'•'.repeat(m.pin.length)}</p></div><button onclick="delTeam(${i})" class="bsm" style="background:rgba(153,27,27,.08);color:#dc2626;border:1px solid rgba(153,27,27,.18)">🗑</button></div>`).join('');
+}
+function addTeam(){
+  if(!C)return;
+  const name=document.getElementById('tm-n')?.value, pin=document.getElementById('tm-p')?.value;
+  if(!name||!pin||pin.length<4){toast('Nom et PIN requis','warn');return;}
+  if(!C.team)C.team=[];
+  C.team.push({name,role:document.getElementById('tm-r')?.value||'Manager',pin});
+  document.getElementById('tm-n').value=''; document.getElementById('tm-p').value='';
+  saveC(); renderTeamAdmin(); toast('✅ Membre ajouté !','success');
+}
+function delTeam(i){if(!confirm('Supprimer ?'))return;C.team.splice(i,1);saveC();renderTeamAdmin();toast('🗑 Supprimé');}
+
+// ═══════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════
+function cM(id){document.getElementById(id).style.display='none';}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.style.display='none';}));
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+selRole('Admin');
+</script>
+</body>
+</html>
